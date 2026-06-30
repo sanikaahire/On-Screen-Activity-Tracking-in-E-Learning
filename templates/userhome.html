@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard | Screenshot Monitor</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *{
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: linear-gradient(-45deg, #141E30, #243B55, #0f2027, #2c5364);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            color: white;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(12px);
+            padding: 15px 40px;
+        }
+
+        .navbar-custom a {
+            color: white !important;
+            font-weight: 500;
+        }
+
+        .navbar-custom a:hover {
+            color: #00c6ff !important;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .hero-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            max-width: 700px;
+            animation: fadeIn 1.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .hero h1 {
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .btn-main {
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            color: white;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-main:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 20px #00c6ff;
+        }
+
+        .btn-warning-custom {
+            background: linear-gradient(45deg, #ff512f, #dd2476);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .btn-warning-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #ff512f;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">📊 Screen Activity Monitor</a>
+
+            <div class="collapse navbar-collapse justify-content-end">
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('userhome') }}">🏠 Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('about') }}">📄 About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">🚪 Logout</a>
+                    </li>
+                </ul>
+
+                <form method="post" action="/hello">
+                    <button type="submit" class="btn btn-warning-custom">
+                        🎯 Object Detection
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="hero-box">
+            <h1>Welcome to Your Dashboard 🚀</h1>
+            <p>
+                Monitor, capture, and analyze on-screen activity in real time.  
+                Stay alert, secure, and productive.
+            </p>
+
+            <a href="{{ url_for('test') }}" class="btn-main">
+                📸 Start Screenshot Prediction
+            </a>
+        </div>
+    </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+<script>
+
+    var socket = io("http://" + document.domain + ":" + location.port);
+    var siren = document.getElementById("sirenSound");
+
+    // 🔥 AUDIO UNLOCK (VERY IMPORTANT)
+    function unlockAudio(){
+        siren.play().then(()=>{
+            siren.pause();
+            siren.currentTime = 0;
+            console.log("Audio unlocked");
+        }).catch(()=>{});
+    }
+
+    function startScreenshots() {
+
+        unlockAudio();  // 👈 MUST for autoplay fix
+
+        fetch("/start", { method: "POST" })
+            .then(response => response.json())
+            .then(data => alert("Screenshot Process Started"))
+            .catch(error => console.error("Error:", error));
+    }
+
+    function stopScreenshots() {
+
+        stopSiren();
+
+        fetch("/stop", { method: "POST" })
+            .then(response => response.json())
+            .then(data => alert("Screenshot Process Stopped"))
+            .catch(error => console.error("Error:", error));
+    }
+
+    function stopSiren(){
+        siren.pause();
+        siren.currentTime = 0;
+    }
+
+    // 🔥 SOCKET WARNING EVENT
+    socket.on("show_warning", function(data) {
+
+        // Only Non-Educational Trigger
+        if(data.class_name === "non-educational"){
+
+            siren.play().catch(function(){
+                console.log("Autoplay blocked.");
+            });
+
+            alert(
+                "🚨 WARNING ALERT 🚨\n\n" +
+                "Non-Educational Content Detected!\n" +
+                "Detected More Than 3 Times!\n\n" +
+                "Click OK to Stop Monitoring."
+            );
+
+            stopSiren();
+
+            fetch("/stop", {method:"POST"});
+        }
+    });
+
+</script>
+
+</body>
+</html>

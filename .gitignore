@@ -1,0 +1,16 @@
+venv/
+venv310/
+__pycache__/
+*.pyc
+.vscode/
+
+*.pt
+*.weights
+*.dat
+
+dataset/
+educational/
+non_educational/
+val/
+
+*.csv
